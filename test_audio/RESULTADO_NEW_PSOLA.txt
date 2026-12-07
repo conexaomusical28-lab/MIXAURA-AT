@@ -1,0 +1,1 @@
+PSOLA stress: 1000/1000 | failures=0 | non-finite=0 | clipped=0 | click=0 | level=0 | worst step ratio=1.09 | lowest RMS ratio=0.953 | peak=0.453
