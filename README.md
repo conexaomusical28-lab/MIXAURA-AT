@@ -9,6 +9,10 @@ Real-time vocal pitch correction plugin (VST3, Windows x64) — C++17, JUCE 8, C
 - **Humanize**: aumenta gradualmente o tempo de correção em notas sustentadas para preservar expressão.
 - **Flex-Tune**: cria uma zona de tolerância em torno da nota; pequenas inflexões passam, mas desvios grandes e notas fora da escala continuam sendo corrigidos.
 - **Correction Amount**: intensidade da correção; o preset Mix Aura usa 100% para trazer a nota à escala.
+- **Magic**: torna Retune/Transition mais rápidos e reduz Humanize.
+- **Limiter + Threshold**: limita picos com ataque e release suavizados.
+- **Formant**: ajuste independente de -6 a +6 semitons.
+- **Low Latency**: latência depende da Vocal Range selecionada. Exemplo Tenor: aproximadamente 29 ms a 44,1 kHz. Defina o modo/faixa antes de preparar o áudio; reinicie o motor para atualizar PDC no host. Não é automável.
 - **A4 Reference** (420–460 Hz): referência de afinação (432 / 440 / 442 Hz).
 - **Vocal Range, Root Note e Scale**: seletores compactos; a seleção de escala inclui 14 escalas e Custom.
 - **Allowed notes keyboard**: clique nas teclas para incluir/bloquear notas (muda para Custom).
@@ -17,11 +21,7 @@ Real-time vocal pitch correction plugin (VST3, Windows x64) — C++17, JUCE 8, C
 
 ## DSP
 `Source/PitchDetection` (YIN) → `Source/PitchCorrection` (quantizador de escala, corretor, TD-PSOLA com sincronização de fase e overlap-add normalizado) → `Source/DSP/TuneEngine`.
-Latência fixa aproximada: 40,8 ms (reportada ao host para compensação de atraso). Offline tests: `tests/OfflineTest.cpp` (inclui regressões de correção, Humanize e Flex-Tune).
-- **Magic** altera de forma real a agressividade de Retune/Transition e reduz Humanize.
-- **Limiter** protege os picos de saída com release suave.
-- **Formant** desloca independentemente o timbre em ±6 semitons.
-- **Low Latency** reduz margens internas do PSOLA e atualiza a latência declarada ao host.
+Quality cobre a faixa vocal completa e mede aproximadamente 41 ms; Low Latency dimensiona o PSOLA pela faixa vocal selecionada e informa a latência real ao host. O valor exato por sample rate está em `RELATORIO_FINAL.md`.
 
 ## Build (Windows 10/11)
 Requires Visual Studio 2022 (Desktop C++), CMake ≥ 3.22, Git.
@@ -30,7 +30,7 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ctest --test-dir build -C Release
 ```
-Output: `build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3` and `.../Standalone/MIX AURA AUTO TUNE 007.exe` (test app). The Windows workflow runs CTest and pluginval before publishing the install ZIP when the source is pushed to GitHub.
+Output: `build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3` and `.../Standalone/MIX AURA AUTO TUNE 007.exe` (test app). The Windows workflow runs CTest and pluginval, then uploads an install ZIP as a temporary Actions artifact; it does not publish a GitHub Release.
 
 ## Install in FL Studio
 Copy the `.vst3` to `C:\Program Files\Common Files\VST3\`, then Options → Manage plugins → Find plugins. Insert on the vocal track's mixer slot.
@@ -38,8 +38,11 @@ Copy the `.vst3` to `C:\Program Files\Common Files\VST3\`, then Options → Mana
 ## GitHub Actions
 Push this folder as a repo root; `.github/workflows/build-windows.yml` builds, tests and uploads the VST3 artifact.
 
+## Real recording diagnostics
+`AutoTune007RealVoiceTest <16-bit PCM WAV> [block-size ...]` measures both DSP modes without altering the input file. It reports latency, pitch residual, RMS, peaks, sample-step percentiles, clipping/non-finite counts and real-time CPU ratio. This offline diagnostic is not a substitute for auditioning a render in FL Studio.
+
 ## Updating
-Edit sources, bump `VERSION` in CMakeLists.txt, rebuild, run tests, replace the `.vst3` (FL Studio closed).
+Edit sources, update the version in `project()` in CMakeLists.txt, rebuild, run tests, replace the `.vst3` (FL Studio closed).
 
 ## Versao 2.0 - Atualizacao profissional
 - Correcao natural: sem cortes entre silabas (correcao mantida em pausas curtas, retorno suave), filtro mediano contra erros de oitava, detector YIN com fallback para voz soprosa e gate em -60 dB.

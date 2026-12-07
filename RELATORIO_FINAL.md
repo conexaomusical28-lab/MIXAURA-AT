@@ -18,7 +18,8 @@
 - Criados parametros reais para Magic, Limiter, threshold, Low Latency e Formant.
 - Limiter em tempo real com suavizacao de ataque/release ligado a threshold.
 - Magic reduz Retune/Transition e Humanize de forma audivel e controlavel.
-- Low Latency reduz margens PSOLA e calcula latencia do motor.
+- Low Latency usa a faixa vocal selecionada para dimensionar o PSOLA, preservando a faixa fundamental configurada em vez de impor um teto arbitrario de 200 Hz.
+- Modo e faixa de voz precisam estar selecionados antes de preparar o motor de audio; a troca de latencia e nao automatizavel para manter a compensacao de atraso deterministica.
 - Formant +/-6 semitons conectado ao motor.
 - Modos Quality e Low Latency declarados ao host e redimensionamento do caminho de delay integrado.
 - CMake atualizado para JUCE 8.0.4, bundle ID valido e versao 2.0.0.
@@ -40,10 +41,10 @@ Arquivos principais: `CMakeLists.txt`, `README.md`, `.github/workflows/build-win
 
 | Taxa | Quality | Low Latency |
 |---|---:|---:|
-| 44.1 kHz | 1809 amostras / 41.02 ms | 549 amostras / 12.45 ms |
-| 48 kHz | 1968 amostras / 41.00 ms | 596 amostras / 12.42 ms |
-| 88.2 kHz | 3610 amostras / 40.93 ms | 1089 amostras / 12.35 ms |
-| 96 kHz | 3928 amostras / 40.92 ms | 1184 amostras / 12.33 ms |
+| 44.1 kHz | 1809 amostras / 41.02 ms | 1280 amostras / 29.02 ms (Tenor) |
+| 48 kHz | 1968 amostras / 41.00 ms | 1393 amostras / 29.02 ms (Tenor) |
+| 88.2 kHz | 3610 amostras / 40.93 ms | 2552 amostras / 28.93 ms (Tenor) |
+| 96 kHz | 3928 amostras / 40.92 ms | 2777 amostras / 28.93 ms (Tenor) |
 
 Resultado da prioridade de latencia: O modo PSOLA atual nao consegue garantir <5 ms de forma sonora para voces graves sem mudar para outro motor. Portanto, latencia inferior a 5 ms permanece PENDENTE como meta tecnica.
 
@@ -53,12 +54,30 @@ Resultado da prioridade de latencia: O modo PSOLA atual nao consegue garantir <5
 - APROVADO: Magic, chromatic, C major, male/female, A4=432, A4=440, humanize, scales, range, flex, gain, formant, bypass e continuity.
 - APROVADO: AudioQualityTest em buffers 32/64/128/256/512/1024/2048.
 - APROVADO: PSOLA 1000/1000, zero falhas, zero nao-finitos, zero clipping e zero eventos de clique.
-- APROVADO: 10 s stereo em 48 kHz mediu aproximadamente 5.9% de um nucleo.
+- APROVADO: 5 WAVs reais, 44.1 kHz stereo PCM16, processados no motor DSP em Quality (Generic) e Low Latency (Tenor), alinhados pela latencia real. Nao foi alterado nenhum arquivo de entrada.
+
+### Medicoes dos WAVs reais
+
+O residual e a mediana da distancia absoluta de F0 detectado ate o semitom cromatico mais proximo; os ficheiros sao misturas stereo e nao foi dada tonalidade, por isso nao representa uma avaliacao musical/artistica nem a percepcao auditiva.
+
+| Arquivo | Duracao | Residual entrada -> Quality | Residual entrada -> Low Latency | Pico Q / LL | CPU Q / LL |
+|---|---:|---:|---:|---:|---:|
+| Projeto novo - Voz_Áudio.wav | 10.84 s | 24.1 -> 23.4 cents | 24.1 -> 23.6 cents | 0.456 / 0.456 | 4.9 / 2.9% |
+| trap - Voz_Áudio.wav | 11.75 s | 20.0 -> 20.6 cents | 20.0 -> 21.0 cents | 0.690 / 0.688 | 3.9 / 3.1% |
+| Pesadelo perfeito - Voice_Audio.wav | 56.76 s | 24.9 -> 24.8 cents | 24.9 -> 25.2 cents | 0.588 / 0.606 | 3.1 / 2.3% |
+| Pesadelo perfeito - Voice_Audio Copy Copy Copy.wav | 176.28 s | 20.7 -> 18.4 cents | 20.7 -> 18.4 cents | 0.258 / 0.261 | 1.3 / 1.1% |
+| Pesadelo perfeito - Voice_Audio Copy Copy.wav | 204.30 s | 26.0 -> 22.7 cents | 26.0 -> 23.2 cents | 0.301 / 0.305 | 2.0 / 1.6% |
+
+CPU e percentual medido de um core neste ambiente, em render offline, nao equivale a carga medida no FL Studio. Em todos os WAVs: 0 valores invalidos e 0 amostras acima de -0.01 dBFS. O teste nao prova ausencia subjetiva de clicks; passos maximos medidos devem ser ouvidos no DAW.
+
+- Buffer sweep real do WAV trap: 32, 64, 128, 256, 512 e 1024 samples; metricas iguais entre tamanhos em cada modo.
+- Resultado da comparacao: Quality obteve residual menor em 4 dos 5 arquivos; Low Latency ficou igual em 1 e ligeiramente pior em 4. A reducao de latencia por si so nao justifica preferir Low Latency para qualidade.
 
 ## 7. Estabilidade
 
 - APROVADO: CTest JUCE executou 3/3 suites sem falhas.
 - APROVADO: teste de 30 ms de gap manteve nivel de continuidade.
+- APROVADO: pluginval Linux estrito nivel 5 passou com editor, processamento, estado, automacao, buses mono/estereo e taxas 44.1/48/96 kHz (Xvfb).
 - PENDENTE: sessao prolongada dentro do FL Studio e plug load/unload repetido em Windows.
 
 ## 8. Validacao VST3

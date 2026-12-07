@@ -49,6 +49,7 @@ public:
 
     void prepare (double sampleRate, int numChannels);
     void prepare (double sampleRate, int numChannels, bool lowLatency);
+    void prepare (double sampleRate, int numChannels, bool lowLatency, int vocalRange);
     void reset();
     void setSettings (const TuneSettings& s) noexcept;
     void process (float* const* channelData, int numChannels, int numSamples) noexcept;
@@ -86,6 +87,8 @@ private:
     std::array<bool, 12> activeMask {};
     std::array<float, 12> histogram {}, recent {};
     float recentDecay = 0.9997f;
+    bool lowLatencyPrepared = false;
+    int preparedRangeIndex = 6;
     int formantMode = 0;
     int energeticHops = 0, voicedHops = 0;
     int lastTargetMidi = -1, transitionGuardSamples = 0;

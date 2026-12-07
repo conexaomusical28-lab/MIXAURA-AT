@@ -17,6 +17,8 @@ float dbToGain (float db) { return std::pow (10.0f, db / 20.0f); }
 void TuneEngine::prepare (double sampleRate, int)
 {
     sr = sampleRate;
+    lowLatencyPrepared = false;
+    preparedRangeIndex = 6;
     detector.prepare (sr, minFrequency, 1100.0f);
     hopSeconds = detector.getHopSeconds();
     corrector.prepare (sr);
@@ -34,8 +36,16 @@ void TuneEngine::prepare (double sampleRate, int)
 
 void TuneEngine::prepare (double sampleRate, int numChannels, bool lowLatency)
 {
+    prepare (sampleRate, numChannels, lowLatency, 6);
+}
+
+void TuneEngine::prepare (double sampleRate, int numChannels, bool lowLatency, int vocalRange)
+{
     prepare (sampleRate, numChannels);
-    for (auto& s : shifters) s.setLowLatencyMode (lowLatency);
+    preparedRangeIndex = std::clamp (vocalRange, 0, 6);
+    lowLatencyPrepared = lowLatency;
+    const float minimumVoiceHz = ranges[preparedRangeIndex].lo;
+    for (auto& s : shifters) s.setLowLatencyMode (lowLatency, minimumVoiceHz);
     for (auto& d : dryDelay) d.setSize (getLatencySamples() * 2 + 16);
 }
 
@@ -57,8 +67,6 @@ void TuneEngine::reset()
 
 void TuneEngine::setSettings (const TuneSettings& s) noexcept
 {
-    for (auto& shifter : shifters)
-        shifter.setLowLatencyMode (s.lowLatency);
     // Build the active pitch-class mask from the selected root and scale.
     static constexpr int intervals[14][7] = {
         {0,2,4,5,7,9,11}, {0,2,3,5,7,8,10}, {0,2,3,5,7,8,11}, {0,2,3,5,7,9,11},
@@ -94,7 +102,14 @@ void TuneEngine::setSettings (const TuneSettings& s) noexcept
     formantMode = std::clamp (s.formantMode, 0, 1);
 
     const int r = std::clamp (s.range, 0, 6);
-    if (r != rangeIdx) { rangeIdx = r; detector.setSearchRange (ranges[r].lo, ranges[r].hi); }
+    if (r != rangeIdx)
+    {
+        rangeIdx = r;
+        const float minimumHz = lowLatencyPrepared
+            ? std::max (ranges[r].lo, ranges[preparedRangeIndex].lo)
+            : ranges[r].lo;
+        detector.setSearchRange (minimumHz, ranges[r].hi);
+    }
 }
 
 void TuneEngine::process (float* const* channelData, int numChannels, int numSamples) noexcept

@@ -46,7 +46,7 @@ static void run (const char* name, double sr, double inHz, TuneSettings s, doubl
 {
     TuneEngine local;
     TuneEngine& e = keep ? *keep : local;
-    e.prepare (sr, 2);
+    e.prepare (sr, 2, s.lowLatency, s.range);
     e.setSettings (s);
     auto L = makeVoice (sr, inHz, 2.0, vib);
     auto R = L;
@@ -71,6 +71,19 @@ int main()
 {
     for (double sr : { 44100.0, 48000.0, 88200.0, 96000.0 })
     {
+        TuneEngine qualityEngine, lowLatencyEngine;
+        qualityEngine.prepare (sr, 2, false);
+        lowLatencyEngine.prepare (sr, 2, true, 2);
+        const double qualityMs = qualityEngine.getLatencySamples() * 1000.0 / sr;
+        const double lowLatencyMs = lowLatencyEngine.getLatencySamples() * 1000.0 / sr;
+        const bool latencyOk = qualityMs >= 39.0 && qualityMs <= 43.0
+                            && lowLatencyMs >= 27.0 && lowLatencyMs <= 31.0;
+        if (! latencyOk) ++failures;
+        std::printf ("[%s] Latency sr=%6.0f Quality=%d smp/%.2f ms Low=%d smp/%.2f ms\n",
+                     latencyOk ? "PASS" : "FAIL", sr,
+                     qualityEngine.getLatencySamples(), qualityMs,
+                     lowLatencyEngine.getLatencySamples(), lowLatencyMs);
+
         // Explicit chromatic mask: all twelve notes are allowed.
         TuneSettings chrom; chrom.scale = 13; chrom.manualNotes.fill (true);
         run ("Chromatic 228Hz -> A#3", sr, 228, chrom, 233.08);
@@ -85,7 +98,7 @@ int main()
         run ("Retune 0ms 228Hz -> A3", sr, 228, fast, 220.00);
         TuneSettings magic = cmaj; magic.magic = 1.0f;
         run ("Magic 100% faster correction", sr, 228, magic, 220.00);
-        TuneSettings lowLatency = cmaj; lowLatency.lowLatency = true;
+        TuneSettings lowLatency = cmaj; lowLatency.lowLatency = true; lowLatency.range = 2;
         run ("Low latency mode 228Hz -> A3", sr, 228, lowLatency, 220.00);
 
         TuneSettings byp = cmaj; byp.bypass = true;

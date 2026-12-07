@@ -23,6 +23,10 @@
 | Root Note + Scale | 12 tônicas e 14 escalas musicais mais Custom. |
 | Teclado | Clique em uma nota para incluir/bloquear essa classe de nota em todas as oitavas. |
 | MIDI NOTES | Notas MIDI recebidas pelo plugin tornam-se as notas-alvo enquanto o modo está ativo. |
+| Magic | Combina um retune e transição mais rápidos com menor Humanize. |
+| Limiter + Threshold | Limita os picos de saída no nível configurado. |
+| Formant | Ajuste independente de -6 a +6 semitons. |
+| Low Latency | Usa o limite inferior da faixa vocal selecionada para reduzir a latência. A latência fica fixa ao preparar o plugin; pare/reinicie o motor de áudio após mudar modo ou faixa para atualizar a compensação do host. Não é parâmetro automatizável. |
 | Reset Scale | Volta para a escala Maior na tônica atual. |
 | Bypass | Alterna entre o áudio processado e o caminho seco alinhado pela latência. |
 | Presets | Mix Aura, Vocal Perfeito, Natural Suave, Pop Moderno, Balada, Rap Melódico e Hard Tune (Trap). |
@@ -42,15 +46,15 @@ A indicação FORMANTS PRESERVADOS é informativa; não é um botão nem um cont
 ## Testes realizados (offline, ver tests/)
 - `OfflineTest` e `AudioQualityTest`: frases masculina (C3-A3) e feminina (Eb4-Bb5) com notas levemente e muito desafinadas,
   corridas rapidas de 120 ms, respiracao, silencio, notas sustentadas com vibrato; graves (E2) e agudos (A5); as 12 notas;
-  44.1/48/96 kHz; buffers de 64/512/2048; tolerancias, vibrato, mix, MIDI, formant, CPU e Auto Key.
+  44.1/48/88.2/96 kHz; buffers de 32/64/128/256/512/1024/2048; tolerancias, vibrato, MIDI, formant, CPU e Auto Key.
 - Resultado: todos passam. Erro de afinacao tipico < 15 cents ja na nota de 120 ms; sem quedas de nivel nem saltos de amostra
   maiores que os do sinal de entrada; CPU ~4 % de um nucleo (estereo, 48 kHz).
 - `test_audio/*.wav`: antes/depois para ouvir.
 
 ## Limitacoes conhecidas (honestas)
-- As vozes de teste sao sinteticas. Nao foi possivel testar com gravacoes reais nem dentro do FL Studio neste ambiente.
+- O teste com WAVs reais e offline, no motor DSP; nao substitui audição nem teste do VST3 dentro do FL Studio.
 - O VST3 para Windows nao foi compilado aqui (ambiente Linux sem MSVC/SDK do Windows). Use o .bat ou o GitHub Actions.
-- Latencia fixa de ~41 ms (informada ao host; o FL compensa na reproducao, mas e perceptivel ao cantar ao vivo).
+- Quality cobre a faixa completa e tem cerca de 41 ms. Low Latency depende da faixa selecionada; ex.: Tenor ~29 ms. O host recebe a latência preparada. Baixos abaixo do limite da faixa configurada não são analisados/corrigidos.
 - Auto Key funciona melhor com voz isolada/melodia. Em mix completo (acordes, varias vozes) a precisao cai e o plugin avisa.
 - "Follows Pitch" limita o fator de formante a +-6,4 semitons; acima disso o efeito satura.
 - Mix < 100 % mistura duas afinacoes diferentes (efeito de dobra/chorus) - comportamento esperado.

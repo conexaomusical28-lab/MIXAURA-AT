@@ -9,6 +9,7 @@ void PsolaShifter::prepare (double sr, float minFrequencyHz, float maxFormantFac
     this->sampleRate = sr;
     maxFormant = maxFormantFactor;
     maxPeriod = (float) (sr / minFrequencyHz);
+    qualityMaxPeriod = maxPeriod;
     minPeriod = (float) (sr / 1200.0);
     unvoicedPeriod = (float) (sr * 0.005);
     lookahead = (int) std::ceil (maxPeriod * maxFormant) + 4;
@@ -35,19 +36,12 @@ void PsolaShifter::prepare (double sr, float minFrequencyHz, float maxFormantFac
     reset();
 }
 
-void PsolaShifter::setLowLatencyMode (bool lowLatency) noexcept
+void PsolaShifter::setLowLatencyMode (bool lowLatency, float minimumVoiceHz) noexcept
 {
-    if (lowLatency)
-    {
-        const float lowMaxPeriod = std::min (maxPeriod, (float) (sampleRate / 200.0));
-        lookahead = (int) std::ceil (lowMaxPeriod * maxFormant) + 4;
-        latency = lookahead + (int) std::ceil (lowMaxPeriod) + 4;
-    }
-    else
-    {
-        lookahead = (int) std::ceil (maxPeriod * maxFormant) + 4;
-        latency = lookahead + (int) std::ceil (maxPeriod) + 4;
-    }
+    const float rangeMaxPeriod = (float) (sampleRate / std::max (minimumVoiceHz, 1.0f));
+    maxPeriod = lowLatency ? std::min (qualityMaxPeriod, rangeMaxPeriod) : qualityMaxPeriod;
+    lookahead = (int) std::ceil (maxPeriod * maxFormant) + 4;
+    latency = lookahead + (int) std::ceil (maxPeriod) + 4;
 }
 
 void PsolaShifter::reset()

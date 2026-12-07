@@ -33,7 +33,8 @@ AutoTune007Processor::AutoTune007Processor()
 
 void AutoTune007Processor::prepareToPlay (double sampleRate, int)
 {
-    engine.prepare (sampleRate, 2, pLowLatency != nullptr && pLowLatency->load() > 0.5f);
+    engine.prepare (sampleRate, 2, pLowLatency != nullptr && pLowLatency->load() > 0.5f,
+                    pRange != nullptr ? (int) pRange->load() : 6);
     setLatencySamples (engine.getLatencySamples());
     limiterGain = 1.0f;
     limiterAttackCoeff = (float) (1.0 - std::exp (-1.0 / (0.0005 * sampleRate)));
@@ -81,7 +82,6 @@ void AutoTune007Processor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     s.vibrato = pVibrato->load();
     s.formantSt = pFormant->load();
     s.magic = pMagic->load();
-    s.lowLatency = pLowLatency->load() > 0.5f;
     s.range = (int) pRange->load();
     s.inGainDb = 0.0f;
     s.outGainDb = 0.0f;
@@ -96,8 +96,6 @@ void AutoTune007Processor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     s.midiMask = pMidi->load() > 0.5f ? midiBits : 0;
     for (size_t i = 0; i < 12; ++i) s.manualNotes[i] = pNotes[i]->load() > 0.5f;
     engine.setSettings (s);
-    if (getLatencySamples() != engine.getLatencySamples())
-        setLatencySamples (engine.getLatencySamples());
 
     if (clearHistogram.exchange (false)) engine.clearNoteHistogram();
 

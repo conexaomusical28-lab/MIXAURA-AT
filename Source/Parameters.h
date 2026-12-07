@@ -92,7 +92,9 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
         ParameterID { ParamIDs::limiterThreshold, 1 }, "Limiter Threshold",
         NormalisableRange<float> (-24.0f, 0.0f, 0.1f), -1.0f,
         AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 1) + " dB"; })));
-    layout.add (std::make_unique<AudioParameterBool> (ParameterID { ParamIDs::lowLatency, 1 }, "Low Latency", false));
+    layout.add (std::make_unique<AudioParameterBool> (
+        ParameterID { ParamIDs::lowLatency, 1 }, "Low Latency", false,
+        AudioParameterBoolAttributes().withAutomatable (false)));
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamIDs::formant, 1 }, "Formant",
         NormalisableRange<float> (-6.0f, 6.0f, 0.1f), 0.0f,

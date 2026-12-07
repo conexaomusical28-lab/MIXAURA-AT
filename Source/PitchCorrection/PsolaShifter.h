@@ -15,7 +15,7 @@ class PsolaShifter
 {
 public:
     void prepare (double sampleRate, float minFrequencyHz, float maxFormantFactor);
-    void setLowLatencyMode (bool lowLatency) noexcept;
+    void setLowLatencyMode (bool lowLatency, float minimumVoiceHz) noexcept;
     void reset();
     int getLatency() const noexcept { return latency; }
 
@@ -35,6 +35,7 @@ private:
     float powerCoeff = 0.01f, qualityFallCoeff = 0.01f, qualityRiseCoeff = 0.001f, levelCompCoeff = 0.001f;
     double synthPos = 0.0, anaMark = 0.0;
     float maxPeriod = 600.0f, minPeriod = 40.0f, unvoicedPeriod = 220.0f, maxFormant = 1.8f;
+    float qualityMaxPeriod = 600.0f;
     int lookahead = 0, latency = 0;
     float shiftMix = 0.0f, shiftCoeff = 0.01f;
     bool shifting = false;

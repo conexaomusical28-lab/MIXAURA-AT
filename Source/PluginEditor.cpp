@@ -88,7 +88,7 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setupKnob (limiter, "LIMITER THRESHOLD", ParamIDs::limiterThreshold);
     setupKnob (formant, "FORMANT", ParamIDs::formant);
     setupToggle (lowLatencyButton, ParamIDs::lowLatency, lowLatencyAtt);
-    lowLatencyButton.setTooltip ("Reduz o atraso do PSOLA para voz; graves e conteúdos muito complexos podem usar o modo Quality.");
+    lowLatencyButton.setTooltip ("Reduz o atraso dentro da faixa vocal selecionada. Se alterar modo ou faixa, reinicie o motor de audio para atualizar a latencia do host.");
     setupToggle (limiterButton, ParamIDs::limiterOn, limiterAtt);
     limiterButton.setTooltip ("Limiter transparente de pico, com controle suave de ganho.");
     for (auto* k : { &humanize, &flexTune })
