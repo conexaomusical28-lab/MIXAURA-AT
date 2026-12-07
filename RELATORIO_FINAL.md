@@ -76,21 +76,25 @@ CPU e percentual medido de um core neste ambiente, em render offline, nao equiva
 ## 7. Estabilidade
 
 - APROVADO: CTest JUCE executou 3/3 suites sem falhas.
+- APROVADO: CTest Windows/MSVC executou 3/3 suites sem falhas (workflow Actions 47732277131).
 - APROVADO: teste de 30 ms de gap manteve nivel de continuidade.
 - APROVADO: pluginval Linux estrito nivel 5 passou com editor, processamento, estado, automacao, buses mono/estereo e taxas 44.1/48/96 kHz (Xvfb).
+- APROVADO: pluginval Windows x64, estrito nivel 5, passou; inclui editor, processamento, estado, automacao, buses e sample rates/buffers exercitados pelo validator.
 - PENDENTE: sessao prolongada dentro do FL Studio e plug load/unload repetido em Windows.
 
 ## 8. Validacao VST3
 
 - APROVADO em ambiente auxiliar Linux: build JUCE Release, VST3 e Standalone foram compilados.
-- PENDENTE: pluginval em Windows.
-- PENDENTE: pluginval no binario Windows x64.
+- APROVADO: pluginval Windows x64 estrito nivel 5 no binario do workflow.
+- PENDENTE: compatibilidade real com FL Studio; pluginval nao substitui teste no host comercial.
+- OBSERVACAO: pluginval imprime latencia 0 no teste informativo antes de preparar o plugin. O motor reporta latencia por `prepareToPlay`; pluginval nao comprova a PDC num projeto DAW.
 
 ## 9. Compilacao Windows x64
 
-- PENDENTE: o workflow GitHub Actions precisa ser disparado em runner Windows/MSVC para gerar o `.vst3` Windows.
-- CMake/MSVC configuracao esta pronta no workflow.
-- Nenhum binario comercial Windows foi produzido neste ambiente Linux.
+- APROVADO: runner Windows 2022 / Visual Studio 2022 x64 configurou e compilou Release (VST3 e Standalone).
+- APROVADO: testes CTest Windows 3/3; pluginval estrito nivel 5 encerrou com `SUCCESS`.
+- APROVADO: pacote ZIP de instalacao gerado, baixado e inspecionado; inclui bundle VST3 x86_64, instalador BAT, instrucoes, manual e Standalone.
+- APROVADO: artefato temporario Actions: [MIX-AURA-AUTO-TUNE-007-Win64](https://github.com/conexaomusical28-lab/MIXAURA-AT/actions/runs/47732277131/artifacts/16023015184), expiracao em 30 dias. Nenhuma Release foi publicada.
 
 ## 10. Licenciamento Faaze
 
@@ -102,12 +106,13 @@ CPU e percentual medido de um core neste ambiente, em render offline, nao equiva
 
 Artefato auxiliar Linux: `/workspaces/MIXAURA-AT/build-linux/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3`
 
-Artefato Windows: pendente de GitHub Actions/MSVC.
+Artefato Windows: ZIP do Actions, descrito acima. Copia validada localmente em `/tmp/mix-aura-windows-artifact/MIX-AURA-AUTO-TUNE-007-Win64.zip`.
 
 ## 12. Pendencias proprietario/DAW
 
-- Disparar o workflow no GitHub e baixar o artefato Win64.
-- Executar pluginval no Windows x64.
+- Instalar e validar o VST3 no FL Studio real.
+- Ouvir os WAVs renderizados no host e confirmar estalos, consoantes e qualidade subjetiva.
+- Medir carga de CPU e PDC no FL Studio/Windows com sessao prolongada e diferentes buffers.
 - Testar no FL Studio real: loading, state, automation, mono/stereo, buffers, change sample rate, bypass, project save/reopen, multiple instances.
 - Fornecer/configurar oficialmente Faaze e integrar via `faaze_juce`.
 - Registrar enderecos, chaves publicas e regras offline fornecidas pela Faaze no painel oficial.
