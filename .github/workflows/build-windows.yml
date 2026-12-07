@@ -19,7 +19,7 @@ jobs:
       - name: Configure (Visual Studio 2022, x64)
         run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 
-      - name: Build Release (VST3 + Standalone + tests)
+      - name: Build Release (VST3 + tests)
         run: cmake --build build --config Release --parallel
 
       - name: DSP tests (pitch correction)
@@ -47,9 +47,8 @@ jobs:
         shell: pwsh
         run: |
           $pkg = "MIX AURA AUTO TUNE 007"
-          New-Item -ItemType Directory -Force "$pkg/VST3", "$pkg/Standalone" | Out-Null
+          New-Item -ItemType Directory -Force "$pkg/VST3" | Out-Null
           Copy-Item -Recurse "build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3" "$pkg/VST3/"
-          Copy-Item "build/AutoTune007_artefacts/Release/Standalone/MIX AURA AUTO TUNE 007.exe" "$pkg/Standalone/"
           Copy-Item "Installer/INSTALAR.bat", "Installer/LEIA-ME.txt", "MANUAL.md" "$pkg/"
           Compress-Archive -Path "$pkg" -DestinationPath "MIX-AURA-AUTO-TUNE-007-Win64.zip"
           if (-not (Test-Path "MIX-AURA-AUTO-TUNE-007-Win64.zip")) { throw "Install package was not created." }

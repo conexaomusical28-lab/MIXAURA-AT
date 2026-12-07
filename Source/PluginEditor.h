@@ -46,7 +46,8 @@ private:
     juce::ComboBox presetBox;
 
     // correction
-    Knob speed, transition, tolCents, tolTime, vibDepth, humanize, flexTune, magic, limiter, formant, a4;
+    Knob speed, transition, tolCents, tolTime, vibDepth, humanize, flexTune, magic, limiter, formant, a4,
+         correctionAmount, inputGain, outputGain, mix;
     juce::TextButton correctionButton { "CORREÇÃO DE ESCALA ON" }, vibratoButton { "VIBRATO ON" }, midiButton { "MIDI NOTES" }, linkButton { "LINK" };
     juce::TextButton lowLatencyButton { "LOW LATENCY" }, limiterButton { "LIMITER" };
     bool linkingSpeedTransition = false, linkAdjusting = false;

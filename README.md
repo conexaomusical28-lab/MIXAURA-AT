@@ -8,7 +8,9 @@ Real-time vocal pitch correction plugin (VST3, Windows x64) — C++17, JUCE 8, C
 - **Note Transition**: suaviza a troca do deslocamento de correção entre notas consecutivas.
 - **Humanize**: aumenta gradualmente o tempo de correção em notas sustentadas para preservar expressão.
 - **Flex-Tune**: cria uma zona de tolerância em torno da nota; pequenas inflexões passam, mas desvios grandes e notas fora da escala continuam sendo corrigidos.
-- **Correction Amount**: intensidade da correção; o preset Mix Aura usa 100% para trazer a nota à escala.
+- **Correction Amount**: intensidade contínua da correção, de 0% (sem alteração de pitch) a 100% (correção completa).
+- **Input / Output**: ganho de entrada e saída aplicado ao caminho seco e corrigido.
+- **Mix**: mistura suavizada entre o áudio original e o áudio corrigido.
 - **Magic**: torna Retune/Transition mais rápidos e reduz Humanize.
 - **Limiter + Threshold**: limita picos com ataque e release suavizados.
 - **Formant**: ajuste independente de -6 a +6 semitons.
@@ -30,7 +32,7 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ctest --test-dir build -C Release
 ```
-Output: `build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3` and `.../Standalone/MIX AURA AUTO TUNE 007.exe` (test app). The Windows workflow runs CTest and pluginval, then uploads an install ZIP as a temporary Actions artifact; it does not publish a GitHub Release.
+Output: `build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3`. This project builds the VST3 effect only; the Windows workflow runs CTest and pluginval, then uploads an install ZIP as a temporary Actions artifact; it does not publish a GitHub Release.
 
 ## Install in FL Studio
 Copy the `.vst3` to `C:\Program Files\Common Files\VST3\`, then Options → Manage plugins → Find plugins. Insert on the vocal track's mixer slot.
@@ -46,10 +48,11 @@ Edit sources, update the version in `project()` in CMakeLists.txt, rebuild, run 
 
 ## Versao 2.0 - Atualizacao profissional
 - Correcao natural: sem cortes entre silabas (correcao mantida em pausas curtas, retorno suave), filtro mediano contra erros de oitava, detector YIN com fallback para voz soprosa e gate em -60 dB.
-- Controles: Key, Scale, Auto Key, Speed, Note Transition, Correction Amount, Humanize, Formant, Vibrato, Flex-Tune, Range, Reference Tuning, Input Gain, Output Gain, Bypass, Monitor (Corrigido / Original / Delta) e Scale Notes.
+- Presets de fábrica: AUTOTUNE PESADO, AUTOTUNE EXTREMO, AUTOTUNE NATURAL, TRAP MELODIC, VOZ GRAVE, VOZ AGUDA, FUNK VOCAL, RAP VOCAL, MODO RÁPIDO e CORREÇÃO SUAVE.
+- Controles: Key, Scale, Auto Key, Speed, Note Transition, Correction Amount, Humanize, Formant, Vibrato, Flex-Tune, Range, Reference Tuning, Input, Output, Mix, Bypass, Monitor (Corrigido / Original / Delta) e Scale Notes.
 - 12 tonalidades (C, C#, D, Eb, E, F, F#, G, Ab, A, Bb, B) e 15 escalas: Chromatic, Major, Minor, Harmonic/Melodic Minor, Dorian, Phrygian, Lydian, Mixolydian, Locrian, pentatonicas, Blues, Whole Tone e Custom.
 - Auto Key com indice de confianca, tom alternativo e aviso de sinal com acompanhamento/acordes.
 - Nova interface: medidor de afinacao, grafico de pitch original x corrigido, teclado de notas, medidores IN/OUT.
 
 ## Acesso de desenvolvimento
-Esta configuração do plugin não inclui cliente de licença, tela de ativação nem validação por senha/chave. O VST3/Standalone de desenvolvimento abre diretamente para testes na DAW. O sistema de licenças do painel de vendas é separado e não bloqueia este build.
+Esta configuração do plugin não inclui cliente de licença, tela de ativação nem validação por senha/chave. O VST3 de desenvolvimento abre diretamente para testes na DAW. O sistema de licenças do painel de vendas é separado e não bloqueia este build.

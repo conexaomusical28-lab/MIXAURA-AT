@@ -77,7 +77,8 @@ private:
                       * pHumanize = nullptr, *pFlexTune = nullptr, *pVibrato = nullptr,
                       * pRange = nullptr, *pCorrection = nullptr, *pTolCents = nullptr,
                       * pTolTime = nullptr, *pVibOn = nullptr, *pMidi = nullptr,
-                      * pMagic = nullptr, *pLimiterOn = nullptr, *pLimiterThreshold = nullptr,
+                      * pMagic = nullptr, *pCorrectionAmount = nullptr, *pInputGain = nullptr,
+                      *pOutputGain = nullptr, *pMix = nullptr, *pLimiterOn = nullptr, *pLimiterThreshold = nullptr,
                       * pLowLatency = nullptr, *pFormant = nullptr;
     float limiterGain = 1.0f, limiterAttackCoeff = 0.999f, limiterReleaseCoeff = 0.9999f;
     std::array<int, 12> midiHeld {};

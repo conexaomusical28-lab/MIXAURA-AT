@@ -15,6 +15,7 @@ struct CorrectorParams
     float toleranceCents = 0.0f; // notes closer than this to the target are left alone
     float toleranceMs = 0.0f;    // a note must be held this long before it is corrected
     float flex = 0.0f;           // Flex-Tune: far-off bends pass through
+    float correctionAmount = 1.0f;
     float a4 = 440.0f;
     int key = 0;
     std::array<bool, 12> activeMask { { true, true, true, true, true, true, true, true, true, true, true, true } };

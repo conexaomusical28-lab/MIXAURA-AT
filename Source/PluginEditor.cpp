@@ -12,23 +12,21 @@ String noteWithOctave (int midi) { return midi < 0 ? String ("--") : noteNames()
 struct Preset
 {
     const char* name;
-    float speed, transition, tolCents, tolTime, vibOn, vibDepth, humanize, flexTune;
+    float speed, transition, tolCents, tolTime, vibOn, vibDepth, humanize, flexTune,
+          amount, mix, formant, magic;
+    int range;
 };
 const Preset presets[] = {
-    // Premium 2027 preset naming; DSP values remain matched to the browser edition.
-    { "01 - Mix Aura Signature", 35.0f,  45.0f,  0.0f,   0.0f, 1.0f, 1.00f, 0.12f, 0.10f },
-    { "02 - Heavy Auto-Tune",     4.0f,  12.0f,  0.0f,   0.0f, 1.0f, 0.25f, 0.00f, 0.00f },
-    { "03 - Velvet Natural",     60.0f, 200.0f, 10.0f,  55.0f, 1.0f, 1.00f, 0.45f, 0.50f },
-    { "04 - Pure Vocal Studio",  40.0f, 150.0f,  5.0f,  30.0f, 1.0f, 1.00f, 0.30f, 0.30f },
-    { "05 - Modern Pop Gloss",   24.0f, 100.0f,  0.0f,  15.0f, 1.0f, 0.90f, 0.20f, 0.15f },
-    { "06 - Soul & R&B Silk",    55.0f, 210.0f,  5.0f,  45.0f, 1.0f, 1.00f, 0.40f, 0.40f },
-    { "07 - Melodic Trap Flow",  25.0f,  90.0f,  0.0f,  15.0f, 1.0f, 0.85f, 0.15f, 0.10f },
-    { "08 - HyperTune FX",        0.0f,   0.0f,  0.0f,   0.0f, 0.0f, 0.00f, 0.00f, 0.00f },
-    { "09 - Studio Manual",      65.0f, 180.0f,  4.0f,  35.0f, 1.0f, 1.00f, 0.45f, 0.60f },
-    { "10 - Vocal Natural",      75.0f, 220.0f, 12.0f, 70.0f, 1.0f, 1.00f, 0.55f, 0.55f },
-    { "11 - Vocal Grave",        50.0f, 170.0f,  8.0f, 50.0f, 1.0f, 1.00f, 0.35f, 0.45f },
-    { "12 - Vocal Brilhante",    18.0f,  70.0f,  0.0f, 10.0f, 1.0f, 0.80f, 0.10f, 0.08f },
-    { "13 - Vocal Espacial",     42.0f, 140.0f,  3.0f, 25.0f, 1.0f, 1.20f, 0.25f, 0.30f },
+    { "AUTOTUNE PESADO",    4.0f,  12.0f, 0.0f,  0.0f, 1.0f, 0.25f, 0.00f, 0.00f, 1.00f, 1.00f,  0.0f, 0.0f, 2 },
+    { "AUTOTUNE EXTREMO",   0.1f,  0.1f,  0.0f,  0.0f, 0.0f, 0.00f, 0.00f, 0.00f, 1.00f, 1.00f,  0.0f, 0.0f, 2 },
+    { "AUTOTUNE NATURAL",  75.0f, 220.0f, 8.0f, 45.0f, 1.0f, 1.00f, 0.48f, 0.52f, 0.78f, 1.00f,  0.0f, 0.0f, 6 },
+    { "TRAP MELODIC",       8.0f,  28.0f, 0.0f,  8.0f, 1.0f, 0.65f, 0.08f, 0.08f, 1.00f, 1.00f,  0.0f, 0.1f, 2 },
+    { "VOZ GRAVE",         22.0f,  85.0f, 4.0f, 25.0f, 1.0f, 1.00f, 0.22f, 0.20f, 0.90f, 1.00f, -1.0f, 0.0f, 0 },
+    { "VOZ AGUDA",         14.0f,  50.0f, 1.0f, 12.0f, 1.0f, 0.85f, 0.12f, 0.12f, 0.96f, 1.00f,  0.5f, 0.0f, 5 },
+    { "FUNK VOCAL",         5.0f,  18.0f, 0.0f,  0.0f, 1.0f, 0.45f, 0.02f, 0.02f, 1.00f, 1.00f,  0.0f, 0.0f, 2 },
+    { "RAP VOCAL",         18.0f,  65.0f, 2.0f, 20.0f, 1.0f, 1.00f, 0.18f, 0.18f, 0.88f, 1.00f,  0.0f, 0.0f, 2 },
+    { "MODO RÁPIDO",        0.1f,   2.0f, 0.0f,  0.0f, 0.0f, 0.00f, 0.00f, 0.00f, 1.00f, 1.00f,  0.0f, 0.0f, 6 },
+    { "CORREÇÃO SUAVE",    45.0f, 140.0f, 6.0f, 35.0f, 1.0f, 1.00f, 0.38f, 0.42f, 0.62f, 1.00f,  0.0f, 0.0f, 6 },
 };
 } // namespace
 
@@ -87,11 +85,21 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     setupKnob (magic, "MAGIC", ParamIDs::magic);
     setupKnob (limiter, "LIMITER THRESHOLD", ParamIDs::limiterThreshold);
     setupKnob (formant, "FORMANT", ParamIDs::formant);
+    setupKnob (correctionAmount, "CORRECTION AMOUNT", ParamIDs::correctionAmount);
+    setupKnob (inputGain, "INPUT", ParamIDs::inputGain);
+    setupKnob (outputGain, "OUTPUT", ParamIDs::outputGain);
+    setupKnob (mix, "MIX", ParamIDs::mix);
     setupToggle (lowLatencyButton, ParamIDs::lowLatency, lowLatencyAtt);
     lowLatencyButton.setTooltip ("Reduz o atraso dentro da faixa vocal selecionada. Se alterar modo ou faixa, reinicie o motor de audio para atualizar a latencia do host.");
     setupToggle (limiterButton, ParamIDs::limiterOn, limiterAtt);
     limiterButton.setTooltip ("Limiter transparente de pico, com controle suave de ganho.");
     for (auto* k : { &humanize, &flexTune })
+    {
+        k->slider.setSliderStyle (Slider::LinearHorizontal);
+        k->slider.setTextBoxStyle (Slider::TextBoxRight, false, 58, 20);
+        k->label.setJustificationType (Justification::centredLeft);
+    }
+    for (auto* k : { &correctionAmount, &inputGain, &outputGain, &mix })
     {
         k->slider.setSliderStyle (Slider::LinearHorizontal);
         k->slider.setTextBoxStyle (Slider::TextBoxRight, false, 58, 20);
@@ -175,7 +183,7 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     if (auto* c = getConstrainer()) c->setFixedAspectRatio (baseW / baseH);
     // Larger default editor footprint, matching the wide, dockable feel of professional DAW plug-ins.
     // FL Studio still owns the outer effect wrapper; this sets the VST3 editor's initial client area.
-    setSize (1100, 799);
+    setSize (1000, 726);
     startTimerHz (30);
 }
 
@@ -242,7 +250,11 @@ void AutoTune007Editor::loadPreset (int index)
     setParam (ParamIDs::vibrato, p.vibDepth);
     setParam (ParamIDs::humanize, p.humanize);
     setParam (ParamIDs::flexTune, p.flexTune);
-    setParam (ParamIDs::magic, juce::jlimit (0.0f, 1.0f, p.flexTune * 0.35f + p.humanize * 0.15f));
+    setParam (ParamIDs::correctionAmount, p.amount);
+    setParam (ParamIDs::mix, p.mix);
+    setParam (ParamIDs::formant, p.formant);
+    setParam (ParamIDs::magic, p.magic);
+    setParam (ParamIDs::range, (float) p.range);
     setParam (ParamIDs::limiterOn, 1.0f);
     setParam (ParamIDs::limiterThreshold, -1.0f);
 }
@@ -481,6 +493,14 @@ void AutoTune007Editor::resized()
     lowLatencyButton.setBounds (I (1084, 366, 134, 30));
     formant.label.setBounds (I (944, 414, 268, 18));
     formant.slider.setBounds (I (944, 434, 268, 26));
+    correctionAmount.label.setBounds (I (944, 478, 128, 16));
+    correctionAmount.slider.setBounds (I (944, 496, 128, 24));
+    mix.label.setBounds (I (1080, 478, 132, 16));
+    mix.slider.setBounds (I (1080, 496, 132, 24));
+    inputGain.label.setBounds (I (944, 536, 128, 16));
+    inputGain.slider.setBounds (I (944, 554, 128, 24));
+    outputGain.label.setBounds (I (1080, 536, 132, 16));
+    outputGain.slider.setBounds (I (1080, 554, 132, 24));
 
     // ---- keyboard row (12..1228, 622..752)
     panels.add (R (12, 622, 1216, 130));

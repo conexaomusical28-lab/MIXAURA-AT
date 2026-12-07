@@ -61,7 +61,7 @@ void TuneEngine::reset()
     lastTargetMidi = -1;
     transitionGuardSamples = 0;
     wetSmoothed = wetTarget;
-    inGainSm = inGain; outGainSm = outGain; formantSm = formant;
+    inGainSm = inGain; outGainSm = outGain; formantSm = formant; mixSmoothed = mix;
     telemetry = {};
 }
 
@@ -86,6 +86,7 @@ void TuneEngine::setSettings (const TuneSettings& s) noexcept
     CorrectorParams p;
     p.speedMs = s.retuneMs; p.transitionMs = s.transitionMs; p.humanize = s.humanize;
     p.vibrato = s.vibrato; p.vibratoOn = s.vibratoOn; p.enabled = s.correction;
+    p.correctionAmount = s.correctionAmount;
     p.toleranceCents = s.toleranceCents; p.toleranceMs = s.toleranceMs; p.flex = s.flexTune; p.a4 = s.a4;
     p.key = s.key; p.activeMask = activeMask;
     p.speedMs = std::max (1.0f, p.speedMs * (1.0f - 0.55f * std::clamp (s.magic, 0.0f, 1.0f)));
@@ -96,6 +97,7 @@ void TuneEngine::setSettings (const TuneSettings& s) noexcept
     wetTarget = s.bypass ? 0.0f : 1.0f;
     inGain = dbToGain (std::clamp (s.inGainDb, -24.0f, 24.0f));
     outGain = dbToGain (std::clamp (s.outGainDb, -24.0f, 24.0f));
+    mix = std::clamp (s.mix, 0.0f, 1.0f);
     formant = std::clamp (std::exp2 (s.formantSt / 12.0f), 1.0f / maxFormant, maxFormant);
     monitor = std::clamp (s.monitor, 0, 2);
 
@@ -124,6 +126,7 @@ void TuneEngine::process (float* const* channelData, int numChannels, int numSam
         inGainSm += (inGain - inGainSm) * gainCoeff;
         outGainSm += (outGain - outGainSm) * gainCoeff;
         formantSm += (formant - formantSm) * gainCoeff;
+        mixSmoothed += (mix - mixSmoothed) * gainCoeff;
         wetSmoothed += (wetTarget - wetSmoothed) * gainCoeff;
 
         float mono = 0.0f;
@@ -194,10 +197,10 @@ void TuneEngine::process (float* const* channelData, int numChannels, int numSam
             const float rawDelayed = dryDelay[(size_t) ch].read (pos - latency); // same latency -> clean A/B
             const float dryIn = rawDelayed * inGainSm;
 
-            const float mixed = wet; // one corrected path; no redundant dry/wet blend
+            const float mixed = dryIn + mixSmoothed * (wet - dryIn);
             float mon = mixed;
             if (monitor == (int) Monitor::Original) mon = dryIn;
-            else if (monitor == (int) Monitor::Delta) mon = mixed - dryIn;
+            else if (monitor == (int) Monitor::Delta) mon = wet - dryIn;
             const float processed = mon * outGainSm;
             channelData[ch][i] = rawDelayed + wetSmoothed * (processed - rawDelayed);
         }

@@ -19,7 +19,7 @@ struct TuneSettings
     std::array<bool, 12> manualNotes { { true, true, true, true, true, true, true, true, true, true, true, true } };
     float retuneMs = 35.0f, transitionMs = 45.0f, humanize = 0.12f, vibrato = 1.0f,
           flexTune = 0.10f, formantSt = 0.0f, a4 = 440.0f, inGainDb = 0.0f, outGainDb = 0.0f,
-          magic = 0.0f;
+          magic = 0.0f, mix = 1.0f, correctionAmount = 1.0f;
     bool lowLatency = false;
 };
 
@@ -79,7 +79,7 @@ private:
     int64_t pos = 0;
 
     float targetPeriod = 0.0f, currentPeriod = 0.0f, periodCoeff = 0.01f, gainCoeff = 0.001f, restPeriod = 220.0f;
-    float wetTarget = 1.0f, wetSmoothed = 1.0f, lastHz = 0.0f, a4 = 440.0f;
+    float wetTarget = 1.0f, wetSmoothed = 1.0f, mix = 1.0f, mixSmoothed = 1.0f, lastHz = 0.0f, a4 = 440.0f;
     float inGain = 1.0f, inGainSm = 1.0f, outGain = 1.0f, outGainSm = 1.0f, formant = 1.0f, formantSm = 1.0f, clarity = 0.0f;
     int monitor = 0, rangeIdx = -1;
     double hopSeconds = 0.005;

@@ -23,6 +23,10 @@ inline constexpr const char* limiterOn  = "limiterOn";
 inline constexpr const char* limiterThreshold = "limiterThreshold";
 inline constexpr const char* lowLatency = "lowLatency";
 inline constexpr const char* formant    = "formant";
+inline constexpr const char* correctionAmount = "correctionAmount";
+inline constexpr const char* inputGain  = "inputGain";
+inline constexpr const char* outputGain = "outputGain";
+inline constexpr const char* mix        = "mix";
 inline juce::String note (int pc) { return "note" + juce::String (pc); }
 } // namespace ParamIDs
 
@@ -70,6 +74,17 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
                                                        NormalisableRange<float> (0.0f, 1.0f), 0.12f, percent));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { ParamIDs::flexTune, 1 }, "Flex-Tune",
                                                        NormalisableRange<float> (0.0f, 1.0f), 0.10f, percent));
+    layout.add (std::make_unique<AudioParameterFloat> (
+        ParameterID { ParamIDs::correctionAmount, 1 }, "Correction Amount",
+        NormalisableRange<float> (0.0f, 1.0f), 1.0f, percent));
+    auto gainText = AudioParameterFloatAttributes().withStringFromValueFunction (
+        [] (float v, int) { return String (v, 1) + " dB"; });
+    layout.add (std::make_unique<AudioParameterFloat> (
+        ParameterID { ParamIDs::inputGain, 1 }, "Input", NormalisableRange<float> (-24.0f, 24.0f, 0.1f), 0.0f, gainText));
+    layout.add (std::make_unique<AudioParameterFloat> (
+        ParameterID { ParamIDs::outputGain, 1 }, "Output", NormalisableRange<float> (-24.0f, 24.0f, 0.1f), 0.0f, gainText));
+    layout.add (std::make_unique<AudioParameterFloat> (
+        ParameterID { ParamIDs::mix, 1 }, "Mix", NormalisableRange<float> (0.0f, 1.0f), 1.0f, percent));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { ParamIDs::correction, 3 }, "Correction", true));
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { ParamIDs::tolCents, 3 }, "Tolerance Cents",
         NormalisableRange<float> (0.0f, 40.0f, 0.1f), 0.0f,

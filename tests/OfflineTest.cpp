@@ -103,6 +103,10 @@ int main()
 
         TuneSettings byp = cmaj; byp.bypass = true;
         run ("Bypass keeps 228Hz", sr, 228, byp, 228.0);
+        TuneSettings noCorrection = cmaj; noCorrection.correctionAmount = 0.0f;
+        run ("Correction Amount 0% keeps 228Hz", sr, 228, noCorrection, 228.0);
+        TuneSettings dryMix = cmaj; dryMix.mix = 0.0f;
+        run ("Mix 0% keeps 228Hz", sr, 228, dryMix, 228.0);
 
         TuneSettings a432 = cmaj; a432.a4 = 432.0f;
         run ("A4=432 220Hz -> A3@432", sr, 220, a432, 216.0);
@@ -123,6 +127,34 @@ int main()
         run ("Monitor Original keeps 228Hz", sr, 228, mono, 228.0);
         TuneSettings gain = cmaj; gain.inGainDb = -12.0f; gain.outGainDb = 6.0f;
         run ("Gains + quiet input -> A3", sr, 228, gain, 220.00);
+        {
+            TuneSettings gainOnly; gainOnly.correction = false;
+            gainOnly.inGainDb = 6.0f; gainOnly.outGainDb = -3.0f;
+            TuneEngine e; e.prepare (sr, 2); e.setSettings (gainOnly);
+            auto input = makeVoice (sr, 220.0, 1.0, 0.0);
+            auto left = input, right = input;
+            for (size_t off = 0; off < left.size(); off += 512)
+            {
+                const int n = (int) std::min<size_t> (512, left.size() - off);
+                float* channels[2] = { left.data() + off, right.data() + off };
+                e.process (channels, 2, n);
+            }
+            const size_t latency = (size_t) e.getLatencySamples();
+            const size_t begin = latency + (size_t) (sr * 0.2);
+            const size_t end = left.size();
+            double inPower = 0.0, outPower = 0.0;
+            for (size_t i = begin; i < end; ++i)
+            {
+                const double a = input[i - latency], b = left[i];
+                inPower += a * a; outPower += b * b;
+            }
+            const double levelRatio = std::sqrt (outPower / inPower);
+            const double expectedRatio = std::pow (10.0, 3.0 / 20.0);
+            const bool levelsOk = std::abs (levelRatio - expectedRatio) < 0.025;
+            if (! levelsOk) ++failures;
+            std::printf ("[%s] Input/Output gain level ratio %.3f (expected %.3f)\n",
+                         levelsOk ? "PASS" : "FAIL", levelRatio, expectedRatio);
+        }
         TuneSettings tenor = cmaj; tenor.range = 2;
         run ("Range Tenor 228Hz -> A3", sr, 228, tenor, 220.00);
 

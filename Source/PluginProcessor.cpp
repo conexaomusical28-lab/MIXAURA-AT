@@ -23,6 +23,10 @@ AutoTune007Processor::AutoTune007Processor()
     pVibOn    = apvts.getRawParameterValue (ParamIDs::vibratoOn);
     pMidi     = apvts.getRawParameterValue (ParamIDs::midiTarget);
     pMagic    = apvts.getRawParameterValue (ParamIDs::magic);
+    pCorrectionAmount = apvts.getRawParameterValue (ParamIDs::correctionAmount);
+    pInputGain = apvts.getRawParameterValue (ParamIDs::inputGain);
+    pOutputGain = apvts.getRawParameterValue (ParamIDs::outputGain);
+    pMix = apvts.getRawParameterValue (ParamIDs::mix);
     pLimiterOn = apvts.getRawParameterValue (ParamIDs::limiterOn);
     pLimiterThreshold = apvts.getRawParameterValue (ParamIDs::limiterThreshold);
     pLowLatency = apvts.getRawParameterValue (ParamIDs::lowLatency);
@@ -77,14 +81,16 @@ void AutoTune007Processor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     s.retuneMs = pRetune->load();
     s.humanize = pHumanize->load();
     s.flexTune = pFlexTune->load();
+    s.correctionAmount = pCorrectionAmount->load();
     s.a4 = pA4->load();
     s.transitionMs = pTransition->load();
     s.vibrato = pVibrato->load();
     s.formantSt = pFormant->load();
     s.magic = pMagic->load();
     s.range = (int) pRange->load();
-    s.inGainDb = 0.0f;
-    s.outGainDb = 0.0f;
+    s.inGainDb = pInputGain->load();
+    s.outGainDb = pOutputGain->load();
+    s.mix = pMix->load();
     s.monitor = 0;
     // Auto-Key must hear the untouched vocal. Bypass only pitch correction while
     // listening; keep the user's saved correction parameter unchanged.

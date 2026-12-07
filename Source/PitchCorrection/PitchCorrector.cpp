@@ -40,6 +40,7 @@ void PitchCorrector::setParameters (const CorrectorParams& p) noexcept
     params.toleranceCents = std::clamp (p.toleranceCents, 0.0f, 100.0f);
     params.toleranceMs = std::clamp (p.toleranceMs, 0.0f, 1000.0f);
     params.flex = std::clamp (p.flex, 0.0f, 1.0f);
+    params.correctionAmount = std::clamp (p.correctionAmount, 0.0f, 1.0f);
     params.a4 = std::clamp (p.a4, 400.0f, 480.0f);
     if (target >= 0 && ! params.activeMask[(size_t) (target % 12)]) { target = -1; targetCandidate = -1; candidateHops = 0; noteOffset = 0.0f; }
     speedCoeff = coeffFor (p.speedMs, sr);
@@ -231,7 +232,7 @@ void PitchCorrector::onPitchEstimate (float hz, double hopSeconds) noexcept
 
     float d = noteCorrection - vibratoCorrection;
     if (! params.enabled) d = 0.0f;
-    desired = std::clamp (d, -12.0f, 12.0f);
+    desired = std::clamp (d * params.correctionAmount, -12.0f, 12.0f);
 
     // Humanize and retune speed remain independent musical controls.
     const float slow = 1.0f + 3.0f * params.humanize * std::min (1.0f, sustain / 0.35f);

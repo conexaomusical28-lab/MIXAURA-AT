@@ -29,10 +29,12 @@
 | Low Latency | Usa o limite inferior da faixa vocal selecionada para reduzir a latência. A latência fica fixa ao preparar o plugin; pare/reinicie o motor de áudio após mudar modo ou faixa para atualizar a compensação do host. Não é parâmetro automatizável. |
 | Reset Scale | Volta para a escala Maior na tônica atual. |
 | Bypass | Alterna entre o áudio processado e o caminho seco alinhado pela latência. |
-| Presets | Mix Aura, Vocal Perfeito, Natural Suave, Pop Moderno, Balada, Rap Melódico e Hard Tune (Trap). |
+| Input / Output | Ganho de entrada e saída, -24 a +24 dB; ambos afetam o sinal seco e corrigido. |
+| Mix | Mistura entre sinal original e corrigido, com suavização para automação sem degraus. |
+| Presets | AUTOTUNE PESADO, AUTOTUNE EXTREMO, AUTOTUNE NATURAL, TRAP MELODIC, VOZ GRAVE, VOZ AGUDA, FUNK VOCAL, RAP VOCAL, MODO RÁPIDO e CORREÇÃO SUAVE. Cada preset altera parâmetros reais de correção; alguns também ajustam a faixa vocal e formante. |
 | Auto Key | Analisa material melódico, mostra tom, alternativa e confiança. ENVIAR aplica Root Note + Scale. |
 
-A indicação FORMANTS PRESERVADOS é informativa; não é um botão nem um controle ajustável nesta versão. Mix, monitor e ganhos de entrada/saída não são controles expostos na interface e, por isso, não são anunciados como funções disponíveis.
+Formant usa a reamostragem PSOLA independente do período de pitch para ajustar o envelope dos formantes; em 0 semitons, o método preserva formantes por construção.
 
 ## Arquitetura de processamento
 - Deteccao F0: YIN proprio (diferenca cumulativa normalizada + interpolacao parabolica), sinal decimado para ~22 kHz, hop de 5 ms,
@@ -58,4 +60,4 @@ A indicação FORMANTS PRESERVADOS é informativa; não é um botão nem um cont
 - Auto Key funciona melhor com voz isolada/melodia. Em mix completo (acordes, varias vozes) a precisao cai e o plugin avisa.
 - "Follows Pitch" limita o fator de formante a +-6,4 semitons; acima disso o efeito satura.
 - Mix < 100 % mistura duas afinacoes diferentes (efeito de dobra/chorus) - comportamento esperado.
-- Presets de fabrica apenas (sem salvar presets do usuario ainda; o estado e salvo no projeto do FL normalmente).
+- Presets de fábrica apenas (sem salvar presets do usuário ainda; o estado e salvo no projeto do FL normalmente).
