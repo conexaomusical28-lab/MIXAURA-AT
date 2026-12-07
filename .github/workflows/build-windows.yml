@@ -33,8 +33,15 @@ jobs:
           $validator = Get-ChildItem pluginval -Filter pluginval.exe -Recurse | Select-Object -First 1
           if (-not $validator) { throw "pluginval.exe was not present in the downloaded archive." }
           New-Item -ItemType Directory -Force pluginval-logs | Out-Null
-          & $validator.FullName --strictness-level 5 --validate-in-process --output-dir pluginval-logs --validate "build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3"
-          if ($LASTEXITCODE -ne 0) { throw "pluginval failed with exit code $LASTEXITCODE." }
+          $pluginPath = (Resolve-Path "build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3").Path
+          $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+          $startInfo.FileName = $validator.FullName
+          $startInfo.UseShellExecute = $false
+          @("--strictness-level", "5", "--validate-in-process", "--output-dir", "pluginval-logs", "--validate", $pluginPath) |
+            ForEach-Object { [void]$startInfo.ArgumentList.Add($_) }
+          $process = [System.Diagnostics.Process]::Start($startInfo)
+          $process.WaitForExit()
+          if ($process.ExitCode -ne 0) { throw "pluginval failed with exit code $($process.ExitCode)." }
 
       - name: Assemble install package
         shell: pwsh
